@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Une lampe allumée</title>
+<meta name="claude:search" content="Un intérieur en 3D plongé dans la pénombre : on allume la lampe, la pièce prend vie et une enveloppe apparaît sur le buffet. Page cadeau élégante pour un nouveau logement, ambiance déco, à ouvrir sur un téléphone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#14181a;color:#f6ecdd;font:400 18px/1.5 Jost,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:pointer}
+header{position:fixed;inset:0 0 auto;padding:34px 22px 0;text-align:center;pointer-events:none}
+h1,h2{font:500 clamp(33px,8.6vw,50px)/1.1 "Bodoni Moda",Didot,Georgia,serif;margin:0;text-wrap:balance}header p{margin:10px auto 0;max-width:30ch;text-wrap:balance}
+button{font:500 17px Jost,sans-serif;min-height:50px;padding:0 30px;border:1px solid #f6ecddb0;border-radius:2px;background:#1c1510b0;color:#f6ecdd;cursor:pointer}button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#go{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap}
+#end{position:fixed;inset:0;display:none;overflow:auto;align-content:center;justify-items:center;gap:26px;padding:24px 18px;background:#1a110cd9;text-align:center}
+.done #end{display:grid;animation:f .8s}.done #go,.done header{display:none}@keyframes f{from{opacity:0}}
+.card{width:min(100%,430px);background:#f7f1e6 linear-gradient(150deg,#fff8,#0000 50%);color:#2b211a;padding:44px 28px 38px;box-shadow:0 30px 70px #000b;animation:c 1s cubic-bezier(.2,.8,.2,1)}@keyframes c{from{transform:translateY(90px)}}
+.card div{border:1px solid #a4552f;padding:34px 16px;margin:-20px -8px -14px}.card p{margin:14px auto 0;max-width:25ch}
+#end>p{margin:0;max-width:34ch}
+.art header,.art #go{display:none}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><h1 id="t">Un nouveau chapitre</h1><p id="s" aria-live="polite">Il ne manque qu'un peu de lumière.</p></header><button id="go" type="button">Allumer la lampe</button>
+<section id="end"><div class="card"><div><h2>Carte cadeau GiFi</h2><p>Un plaid, un vase ou un vrai coup de cœur : pour ton nouveau <span style="white-space:nowrap">chez-toi</span>, c'est toi qui choisis.</p></div></div><p>La vraie carte t'attend chez la personne qui t'a donné ce QR code.</p><button id="again" type="button">Éteindre la lampe</button></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),B=document.body;
+const start=()=>{const art=location.hash==='#art';if(art)B.classList.add('art');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:art});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;B.prepend(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.05,20);let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const tex=(w,h,f,r)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(r){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...r)}return t};
+const M=(c,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),roughness:r},o));
+const add=(g,m,x,y,z,p=S)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o},box=(m,w,h,d,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p),lathe=(m,pts,x,y,z)=>add(new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(p=>new THREE.Vector2(...p))).getPoints(60),64),m,x,y,z);
+const plaster=tex(1024,1024,(g,w)=>{g.fillStyle='#ddd';g.fillRect(0,0,w,w);for(let i=0;i<1500;i++){g.strokeStyle=`rgba(${rnd()<.5?'90,90,90':'255,255,255'},${rnd()*.035})`;g.lineWidth=8+rnd()*40;const x=rnd()*w,y=rnd()*w,a=rnd()*6;g.beginPath();g.arc(x,y,20+rnd()*70,a,a+1);g.stroke()}},[2,2]);
+const wood=tex(1024,512,(g,w,h)=>{g.fillStyle='#7a4e30';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.strokeStyle=`rgba(${rnd()<.6?'45,24,12':'160,108,70'},${rnd()*.28})`;g.lineWidth=.5+rnd()*2;const y=rnd()*h,k=rnd()*14-7;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y+k,w*.7,y-k,w,y+k/2);g.stroke()}});
+const linen=tex(512,512,(g,w)=>{g.fillStyle='#e9d9bd';g.fillRect(0,0,w,w);for(let i=0;i<w;i+=3){g.fillStyle=`rgba(120,90,55,${rnd()*.22})`;g.fillRect(i,0,1.4,w);g.fillStyle=`rgba(120,90,55,${rnd()*.22})`;g.fillRect(0,i,w,1.4)}},[4,1]);
+add(new THREE.PlaneGeometry(8,6),M('#a35f45',.95,{map:plaster,bumpMap:plaster,bumpScale:.012}),0,.6,-.3);
+const WD=M('#ffffff',.42,{map:wood,color:0xffffff});box(WD,2.6,.045,.62,0,-.022,0);box(M('#4a2c1a',.6),2.5,1.2,.5,0,-.66,-.02);for(let i=0;i<84;i++){const o=add(new THREE.CylinderGeometry(.0145,.0145,1.1,10),WD,-1.23+i*.0296,-.63,.24);o.castShadow=false}
+// Lampe
+const LX=-.44;lathe(M('#e8dfd0',.3,{bumpMap:plaster,bumpScale:.002}),[[0,0],[.085,.004],[.12,.06],[.135,.13],[.1,.23],[.045,.3],[.03,.34]],LX,0,-.02);const brass=M('#b98a4a',.28,{metalness:.95});add(new THREE.CylinderGeometry(.012,.012,.16,16),brass,LX,.4,-.02);
+const shM=M('#f1e0c2',.9,{map:linen,side:2,emissive:0xff9a48,emissiveMap:linen,emissiveIntensity:0}),shade=add(new THREE.CylinderGeometry(.165,.235,.29,64,1,true),shM,LX,.56,-.02);for(const[r,y]of[[.166,.704],[.236,.416]]){const o=add(new THREE.TorusGeometry(r,.0035,8,64),brass,LX,y,-.02);o.rotation.x=Math.PI/2;o.castShadow=false}
+const bulb=add(new THREE.SphereGeometry(.035,24,16),new THREE.MeshBasicMaterial({color:0x554433}),LX,.53,-.02);bulb.castShadow=false;
+const lamp=new THREE.PointLight(0xffa35a,0,5,2);lamp.position.set(LX,.55,-.02);lamp.castShadow=true;lamp.shadow.mapSize.set(256,256);lamp.shadow.bias=-.002;lamp.shadow.radius=2.5;lamp.shadow.camera.near=.05;S.add(lamp);const fill=new THREE.PointLight(0xffb679,0,5,2);fill.position.set(LX+.25,.75,1);S.add(fill);
+// Cadre
+const pr=tex(512,680,(g,w,h)=>{g.fillStyle='#efe6d6';g.fillRect(0,0,w,h);g.fillStyle='#c9a36b';g.beginPath();g.arc(300,230,92,0,7);g.fill();g.fillStyle='#2f4a48';g.beginPath();g.moveTo(80,600);g.bezierCurveTo(80,330,230,300,250,600);g.fill();g.fillStyle='#8f3f28';g.beginPath();g.moveTo(200,600);g.bezierCurveTo(230,400,420,380,430,600);g.fill()});
+box(M('#2a1c13',.5),.5,.65,.025,.27,.98,-.285);const pp=add(new THREE.PlaneGeometry(.46,.61),M('#fff',.7,{map:pr}),.27,.98,-.271);pp.castShadow=false;
+// Vase et eucalyptus
+lathe(M('#2f4a48',.35,{side:2}),[[0,0],[.06,.003],[.095,.08],[.09,.16],[.045,.24],[.036,.29],[.05,.31]],.56,0,-.06);
+const lf=new THREE.CircleGeometry(.026,14);lf.scale(1,1.25,1);const lm=M('#7f927a',.7,{side:2}),st=M('#6b5a45',.8);for(let b=0;b<7;b++){const a=b*.9+.3,q=.1+rnd()*.13,h=.26+rnd()*.3,cu=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.56,.22,-.06),new THREE.Vector3(.56+Math.cos(a)*q*.3,.3+h*.6,-.06+Math.sin(a)*.03),new THREE.Vector3(.56+Math.cos(a)*q,.3+h,-.03+Math.sin(a)*q*.7));add(new THREE.TubeGeometry(cu,14,.0032,6),st,0,0,0);for(let i=3;i<15;i++){const p=cu.getPoint(i/14.5),o=add(lf,lm,p.x+(i%2?.02:-.02),p.y,p.z+rnd()*.02);o.rotation.set(rnd()*1.2-.6,rnd()*1.6-.8,(i%2?-1:1)*(.7+rnd()*.5));o.scale.setScalar(1.15-i*.035)}}
+// Livres, bougie, clé
+[['#d9c7a6',.27],['#7d3a26',.24]].forEach(([k,w],i)=>{box(M(k,.7),w,.032,.18,-.1,.018+i*.035,-.12).rotation.y=i*.12;});add(new THREE.CylinderGeometry(.036,.036,.085,40),M('#f3ead9',.5),-.1,.112,-.12);
+const key=new THREE.Group();key.position.set(.36,.008,.19);key.rotation.set(-Math.PI/2,0,.5);S.add(key);add(new THREE.TorusGeometry(.021,.005,10,32),brass,0,0,0,key);const ks=add(new THREE.CylinderGeometry(.0045,.0045,.075,12),brass,.058,0,0,key);ks.rotation.z=Math.PI/2;box(brass,.008,.02,.004,.088,-.011,0,key);box(brass,.008,.015,.004,.074,-.009,0,key);
+// Enveloppe
+const ev=new THREE.Group(),pap=tex(680,460,(g,w,h)=>{g.fillStyle='#f3eadb';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=`rgba(120,95,65,${rnd()*.07})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1)}g.strokeStyle='rgba(110,80,50,.5)';g.lineWidth=2.5;g.beginPath();g.moveTo(0,0);g.lineTo(w/2,h*.58);g.lineTo(w,0);g.stroke();g.strokeStyle='rgba(110,80,50,.2)';g.beginPath();g.moveTo(0,h);g.lineTo(w*.43,h*.5);g.moveTo(w,h);g.lineTo(w*.57,h*.5);g.stroke()});
+S.add(ev);box(M('#fff',.85,{map:pap}),.34,.23,.006,0,0,0,ev);const wx=add(new THREE.CylinderGeometry(.024,.027,.008,32),M('#8c2418',.3),0,-.012,.006,ev);wx.rotation.x=Math.PI/2;const wt=add(new THREE.TorusGeometry(.016,.0025,8,32),wx.material,0,-.012,.011,ev);
+// Lune à travers la fenêtre
+const moon=new THREE.DirectionalLight(0x8fb4d8,.85);moon.position.set(2.2,2.6,3.4);moon.target.position.set(.05,.55,-.3);S.add(moon,moon.target);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.1,far:9});moon.shadow.bias=-.001;moon.shadow.radius=4;
+const gb=new THREE.Group();S.add(gb);gb.position.copy(moon.position).lerp(moon.target.position,.35);gb.lookAt(moon.position);const inv=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});for(const[w,h,x,y]of[[4,2,0,1.85],[4,2,0,-1.75],[2,2,-1.65,0],[2,2,1.65,0],[.05,2,0,0],[1.4,.05,0,.3],[1.4,.05,0,-.25]])box(inv,w,h,.02,x,y,0,gb);
+const amb=new THREE.HemisphereLight(0x8fabc6,0x4a4048,.62);S.add(amb);
+let on=0,l=0,op=0,e=0,W=1,H=1,t0=performance.now();const E=t=>t*t*(3-2*t),V=(...a)=>new THREE.Vector3(...a),p0=V(.09,.108,.15),q0=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.3,.12,0)),p1=V(0,.5,1.9),q1=new THREE.Quaternion();box(M('#7d3a26',.7),.02,.1,.02,.09,.05,.06).visible=false;
+const size=()=>{W=innerWidth;H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.fov=art?30:Math.max(29,2*Math.atan(Math.tan(.27)/cam.aspect)*180/Math.PI);cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const next=()=>{if(!on){on=1;$('t').textContent='Voilà, on se sent déjà mieux';$('s').textContent='Et quelqu\'un a laissé quelque chose pour toi.';$('go').textContent="Ouvrir l'enveloppe"}else if(!op){op=1;$('go').style.visibility='hidden';setTimeout(()=>B.classList.add('done'),1500)}};
+$('go').onclick=next;const rc=new THREE.Raycaster();R.domElement.onclick=x=>{rc.setFromCamera({x:x.clientX/W*2-1,y:1-x.clientY/H*2},cam);const a=on?p0:V(LX,.5,0),d=rc.ray.distanceToPoint(a);if(d<.26)next()};
+$('again').onclick=()=>{on=op=e=0;B.classList.remove('done');$('go').style.visibility='';$('go').textContent='Allumer la lampe';$('t').textContent='Un nouveau chapitre';$('s').textContent="Il ne manque qu'un peu de lumière."};
+let fr=0,ft=0,pr0=R.getPixelRatio();let warm=0;const adapt=d=>{if(++warm<20||d>.25)return;ft+=d;if(++fr<14)return;const a=ft/fr;fr=ft=0;if(a>.045&&pr0>1.3&&!art){pr0=Math.max(1.3,pr0-.35);R.setPixelRatio(pr0);size()}};
+R.shadowMap.autoUpdate=false;let sh=0;const tick=n=>{requestAnimationFrame(tick);adapt((n-t0)/1000);if(sh<8||(op&&e<1)||(!op&&e>0)){sh++;R.shadowMap.needsUpdate=true}const dt=Math.min(.05,(n-t0)/1000);t0=n;l+=((on||art?1:0)-l)*(1-Math.exp(-dt*5));e=Math.min(1,Math.max(0,e+(op?dt/1.4:-dt*3)));const k=E(e);
+ lamp.intensity=l*4.2;fill.intensity=l*.75;shM.emissiveIntensity=l*.95;bulb.material.color.setRGB(.2+l*2,.16+l*1.4,.12+l*.8);amb.intensity=.62-l*.35;moon.intensity=.95-l*.7;R.toneMappingExposure=1.25-l*.2;
+ ev.position.lerpVectors(p0,p1,k);ev.quaternion.copy(q0).slerp(q1,k);const s=n/6000;cam.position.set(Math.sin(s)*.06,.6,3.1);cam.lookAt(art?-.1:0,art?.42:.5,0);R.render(S,cam)};requestAnimationFrame(tick)};
+try{start()}catch(x){console.error(x);B.classList.add('done');$('again').hidden=true}
+}</script></body></html>
